@@ -121,6 +121,11 @@ resource "aws_eks_node_group" "default" {
     max_unavailable = 1
   }
 
+  # Cluster Autoscaler owns the desired size after creation.
+  lifecycle {
+    ignore_changes = [scaling_config[0].desired_size]
+  }
+
   depends_on = [
     aws_iam_role_policy_attachment.node,
     aws_eks_addon.before_nodes,

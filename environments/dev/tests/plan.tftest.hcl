@@ -10,18 +10,37 @@ mock_provider "aws" {
       partition = "aws"
     }
   }
+  mock_data "aws_region" {
+    defaults = {
+      region = "eu-west-1"
+    }
+  }
+  mock_data "aws_caller_identity" {
+    defaults = {
+      account_id = "123456789012"
+    }
+  }
 }
 
 variables {
   public_access_cidrs = ["203.0.113.10/32"]
 }
 
-run "plans_dev_environment" {
+run "plans_environment" {
   command = plan
 
   assert {
     condition     = output.cluster_name == "platform-dev"
     error_message = "Unexpected cluster name."
+  }
+}
+
+run "plans_with_dns_and_admins" {
+  command = plan
+
+  variables {
+    domain_name          = "example.com"
+    admin_principal_arns = ["arn:aws:iam::123456789012:role/admin"]
   }
 }
 

@@ -21,11 +21,13 @@ jobs:
         run: |
           terraform -chdir=bootstrap init -backend=false
           terraform -chdir=bootstrap validate
-      - name: Validate and test dev
+      - name: Validate and test each environment
         run: |
-          terraform -chdir=environments/dev init -backend=false
-          terraform -chdir=environments/dev validate
-          terraform -chdir=environments/dev test
+          for env in dev staging; do
+            terraform -chdir=environments/$env init -backend=false
+            terraform -chdir=environments/$env validate
+            terraform -chdir=environments/$env test
+          done
 
   lint:
     runs-on: ubuntu-latest

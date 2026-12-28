@@ -33,14 +33,3 @@ module "platform" {
   admin_principal_arns = var.admin_principal_arns
   domain_name          = var.domain_name
 }
-module "platform" {
-  source               = "../../modules/platform"
-  name                 = var.name
-  vpc_cidr             = var.vpc_cidr
-  kubernetes_version   = var.kubernetes_version
-  public_access_cidrs  = var.public_access_cidrs
-  node_max             = var.node_max
-  github_repository    = var.github_repository
-  admin_principal_arns = var.admin_principal_arns
-  domain_name          = var.domain_name
-}

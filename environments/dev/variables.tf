@@ -8,6 +8,16 @@ variable "name" {
   default = "platform-dev"
 }
 
+variable "vpc_cidr" {
+  type    = string
+  default = "10.0.0.0/16"
+}
+
+variable "node_max" {
+  type    = number
+  default = 3
+}
+
 variable "kubernetes_version" {
   type    = string
   default = "1.36"
@@ -25,4 +35,16 @@ variable "public_access_cidrs" {
 variable "github_repository" {
   type    = string
   default = "priyanka-sre/eks-platform-infra"
+}
+
+variable "admin_principal_arns" {
+  type        = list(string)
+  description = "IAM roles or users given cluster admin, besides whoever created the cluster."
+  default     = []
+}
+
+variable "domain_name" {
+  type        = string
+  description = "Domain for a Route 53 zone. Empty means no DNS."
+  default     = ""
 }

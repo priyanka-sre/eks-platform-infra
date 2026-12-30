@@ -3,7 +3,8 @@
 Terraform for a small AWS EKS platform. Cluster add-ons and apps live in
 [eks-platform-gitops](https://github.com/priyanka-sre/eks-platform-gitops).
 
-**Status:** checked in CI with a mocked AWS provider. It has not been applied to a real AWS account.
+**Status:** checked in CI with a mocked AWS provider. It has not been applied to a real AWS account,
+so the deploy pipeline, ECR push, autoscaling and DNS have never run.
 
 ## Architecture
 
@@ -33,7 +34,10 @@ flowchart TB
 | `modules/eks/` | Cluster, node group, core add-ons, secrets encryption, control plane logs |
 | `modules/ecr/` | Image repository with immutable tags and scan on push |
 | `modules/github-oidc/` | IAM role that lets GitHub Actions push images from `main` |
-| `environments/dev/` | Dev environment and plan tests |
+| `modules/pod-identity/` | IAM role for one service account |
+| `modules/platform/` | Everything one environment needs, including access for External Secrets, Cluster Autoscaler and ExternalDNS |
+| `environments/dev/`, `environments/staging/` | The two environments and their plan tests |
+| `app/` | Sample image that the `image` workflow builds and tests |
 
 ## Check it without an AWS account
 
@@ -80,8 +84,22 @@ The state bucket is protected from deletion on purpose.
 - The API endpoint is public, limited to the CIDRs you list.
 - No VPC flow logs, and control plane logs are kept for 7 days.
 
+## Deploy from GitHub Actions
+
+Run `bootstrap/` once by hand, then set these repository variables:
+
+| Variable | Value |
+|---|---|
+| `TF_STATE_BUCKET` | State bucket name |
+| `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN` | From the `ci_role_arns` output |
+| `PUBLIC_ACCESS_CIDRS` | For example `["203.0.113.10/32"]` |
+| `ADMIN_PRINCIPAL_ARNS` | Your IAM user or role, so you can use a cluster that CI created |
+| `AWS_ECR_ROLE_ARN` | `github_push_role_arn` from the dev environment |
+
+Add required reviewers to the `dev` and `staging` GitHub environments before using `apply`.
+Set `domain_name` to create a Route 53 zone, then point your registrar at the `name_servers` output.
+
 ## Not built yet
 
-- A second environment and remote plan or apply from CI.
-- A workflow that builds an application image and pushes it to ECR.
-- Cluster autoscaling, ingress and DNS.
+- A production environment.
+- Node provisioning with Karpenter.
